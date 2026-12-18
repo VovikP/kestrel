@@ -1,0 +1,51 @@
+name: kestrel
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # watch (GitHub may delay scheduled runs by several minutes)
+    - cron: "0 7 * * *"      # daily heartbeat + state snapshot (keeps the repo active)
+  workflow_dispatch:
+
+concurrency:
+  group: kestrel
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: kestrel-state-${{ github.run_id }}
+          restore-keys: kestrel-state-
+
+      - name: Watch x402
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python kestrel.py ${{ github.event.schedule == '0 7 * * *' && '--heartbeat' || '' }}
+
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state.json
+          key: kestrel-state-${{ github.run_id }}
+
+      - name: Daily snapshot commit
+        if: github.event.schedule == '0 7 * * *'
+        run: |
+          git config user.name kestrel-bot
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f state.json
+          git diff --cached --quiet || git commit -m "chore: state snapshot"
+          git push
