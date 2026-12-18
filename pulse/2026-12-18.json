@@ -1,0 +1,90 @@
+{
+ "date": "2026-12-18",
+ "repo": {
+  "open_issues": 453,
+  "open_prs": 537,
+  "prs_older_60d": 249,
+  "new_issues_7d": 28,
+  "closed_unmerged_7d": 20,
+  "merged_7d": 72,
+  "merged_human_7d": 44,
+  "merged_outside_7d": 29,
+  "outside_authors_7d": 18,
+  "median_merge_h_outside": 97.4,
+  "median_merge_h_maint": 1.5
+ },
+ "hot": [
+  {
+   "n": 2887,
+   "title": "Correctness/dispute layer as the missing piece downstream of settlement",
+   "comments": 293
+  },
+  {
+   "n": 2833,
+   "title": "Extension proposal: delivery-receipt attestation (proof-of-delivery for x402 responses)",
+   "comments": 192
+  },
+  {
+   "n": 3803,
+   "title": "[Bug]: PAYMENT-REQUIRED has no size budget; Bazaar examples push live 402s past Node's 16 KB and aiohttp's 8 KB header l",
+   "comments": 168
+  },
+  {
+   "n": 4198,
+   "title": "[Feature]: Design question: caller-supplied idempotency key — closing the duplicate-payment window for identical concurr",
+   "comments": 123
+  },
+  {
+   "n": 4367,
+   "title": "Buyer-side measurements from 25,011 paid x402 calls on Base mainnet, including duplicate settlement on one intent",
+   "comments": 88
+  }
+ ],
+ "releases": [],
+ "npm": {
+  "@x402/core": [
+   775359,
+   812529
+  ],
+  "@x402/evm": [
+   613041,
+   609713
+  ],
+  "@x402/fetch": [
+   237527,
+   279360
+  ],
+  "@x402/express": [
+   93507,
+   83636
+  ],
+  "@x402/hono": [
+   71613,
+   64221
+  ],
+  "@x402/next": [
+   21599,
+   22769
+  ],
+  "@x402/mcp": [
+   11965,
+   12850
+  ],
+  "@x402/axios": [
+   2689,
+   1891
+  ],
+  "x402": [
+   474123,
+   504585
+  ],
+  "x402-fetch": [
+   13946,
+   14519
+  ],
+  "x402-express": [
+   3560,
+   3022
+  ]
+ }
+}

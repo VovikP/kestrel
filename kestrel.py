@@ -60,6 +60,16 @@ ISSUE_Q = """query($n:Int!){repository(owner:"x402-foundation",name:"x402"){issu
   ... on ConnectedEvent{createdAt subject{... on PullRequest{number url state author{login}}}}}}}}}"""
 
 
+def list_issues(since):
+    """All issues (not PRs) updated since `since`, every page."""
+    out = subprocess.run(["gh", "api", "-X", "GET", f"repos/{REPO}/issues", "-f", "state=open", "-f", f"since={since}",
+                          "-f", "per_page=100", "--paginate", "--jq", ".[] | select(.pull_request | not)"],
+                         capture_output=True, text=True, encoding="utf-8")
+    if out.returncode:
+        raise RuntimeError(out.stderr.strip()[:300])
+    return sorted((json.loads(l) for l in out.stdout.splitlines() if l.strip()), key=lambda i: i["created_at"])
+
+
 def issue_detail(n):
     return gh("api", "graphql", "-F", f"n={n}", "-f", f"query={ISSUE_Q}")["data"]["repository"]["issue"]
 
@@ -184,8 +194,7 @@ def main(argv=None):
     follow_seen = state.get("follow", {})
     stats = state.get("stats", {"checked": 0, "candidates": 0, "free": 0})
 
-    fresh = gh("api", "-X", "GET", f"repos/{REPO}/issues", "-f", "state=open", "-f", f"since={since}",
-               "-f", "sort=created", "-f", "direction=desc", "-f", "per_page=100")
+    fresh = list_issues(since)
     blocks, checked = [], 0
     for it in fresh:
         if "pull_request" in it or it["number"] in seen or it["created_at"] < since:
