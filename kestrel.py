@@ -17,6 +17,8 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+import learn
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "state.json")
 REPO = "x402-foundation/x402"
@@ -50,7 +52,7 @@ def gh(*args):
 
 
 ISSUE_Q = """query($n:Int!){repository(owner:"x402-foundation",name:"x402"){issue(number:$n){
- number title url state createdAt author{login} body labels(first:10){nodes{name}}
+ number title url state createdAt author{login} authorAssociation body labels(first:10){nodes{name}}
  assignees(first:3){nodes{login}}
  comments(last:30){totalCount nodes{author{login} createdAt body}}
  timelineItems(itemTypes:[CROSS_REFERENCED_EVENT,CONNECTED_EVENT],last:20){nodes{
@@ -160,12 +162,21 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--peek", action="store_true")
     ap.add_argument("--heartbeat", action="store_true")
+    ap.add_argument("--lessons", action="store_true", help="send the weekly 'what I learned' report and exit")
     ap.add_argument("--since", type=int, default=24, help="hours to look back on the first run")
-    ap.add_argument("--min-score", type=int, default=4)
+    ap.add_argument("--min-score", type=int, default=None, help="override the learned threshold")
     a = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
+    if a.lessons:
+        text = learn.lessons()
+        print(text)
+        if not a.peek and (err := send_telegram(text)):
+            sys.exit(err)
+        return
+    model = json.load(open(learn.MODEL, encoding="utf-8")) if os.path.exists(learn.MODEL) else {}
+    min_score = a.min_score if a.min_score is not None else model.get("rules_min", 4)
     state = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {}
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     since = state.get("since") or (datetime.now(timezone.utc) - timedelta(hours=a.since)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -183,10 +194,14 @@ def main(argv=None):
         checked += 1
         issue = issue_detail(it["number"])
         s = score(issue)
-        if s < a.min_score:
+        p = learn.prob(model, learn.features(issue["title"], issue["body"] or "",
+                                             [l["name"] for l in issue["labels"]["nodes"]],
+                                             issue.get("authorAssociation", ""))) if model else None
+        hit = (p >= model["thr"] and s > 0) if model.get("use_model") and a.min_score is None else s >= min_score
+        if not hit:
             print(f"skip #{issue['number']} s={s} :: {issue['title'][:80]}")
             continue
-        text, free = candidate_report(issue, s)
+        text, free = candidate_report(issue, s if p is None else f"{s}, шанс гонки {p:.0%}")
         stats["candidates"] += 1
         stats["free"] += free
         blocks.append(text)

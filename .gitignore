@@ -1,3 +1,4 @@
 state.json
 .env
 __pycache__/
+history.json

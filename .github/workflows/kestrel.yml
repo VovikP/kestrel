@@ -27,6 +27,21 @@ jobs:
           key: kestrel-state-${{ github.run_id }}
           restore-keys: kestrel-state-
 
+      - name: Learn (daily)
+        if: github.event.schedule == '0 7 * * *' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python learn.py fetch && python learn.py train
+
+      - name: Weekly lessons (Monday)
+        if: github.event.schedule == '0 7 * * *' && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "$(date -u +%u)" = "1" ]; then python kestrel.py --lessons; fi
+
       - name: Watch x402
         env:
           GH_TOKEN: ${{ github.token }}
@@ -42,10 +57,10 @@ jobs:
           key: kestrel-state-${{ github.run_id }}
 
       - name: Daily snapshot commit
-        if: github.event.schedule == '0 7 * * *'
+        if: github.event.schedule == '0 7 * * *' || github.event_name == 'workflow_dispatch'
         run: |
           git config user.name kestrel-bot
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f state.json
-          git diff --cached --quiet || git commit -m "chore: state snapshot"
+          git add -f state.json model.json
+          git diff --cached --quiet || git commit -m "chore: daily state + retrained model"
           git push
