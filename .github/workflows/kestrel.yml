@@ -2,9 +2,14 @@ name: kestrel
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # watch (GitHub may delay scheduled runs by several minutes)
-    - cron: "0 7 * * *"      # daily heartbeat + state snapshot (keeps the repo active)
+    - cron: "*/10 * * * *"   # backup only: GitHub drops most of these, an external alarm starts the runs
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "manual: learn + heartbeat | watch: only look | daily: manual + Monday lessons"
+        type: choice
+        options: [manual, watch, daily]
+        default: manual
 
 concurrency:
   group: kestrel
@@ -17,6 +22,8 @@ jobs:
   watch:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    env:
+      FULL: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'watch' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -28,13 +35,13 @@ jobs:
           restore-keys: kestrel-state-
 
       - name: Learn (daily)
-        if: github.event.schedule == '0 7 * * *' || github.event_name == 'workflow_dispatch'
+        if: env.FULL == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python learn.py fetch && python learn.py train
 
       - name: Weekly lessons (Monday)
-        if: github.event.schedule == '0 7 * * *' && github.event_name == 'schedule'
+        if: inputs.mode == 'daily'
         env:
           GH_TOKEN: ${{ github.token }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -50,7 +57,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python kestrel.py ${{ (github.event.schedule == '0 7 * * *' || github.event_name == 'workflow_dispatch') && '--heartbeat' || '' }}
+        run: python kestrel.py ${{ env.FULL == 'true' && '--heartbeat' || '' }}
 
       - name: Save state
         if: always()
@@ -60,7 +67,7 @@ jobs:
           key: kestrel-state-${{ github.run_id }}
 
       - name: Daily snapshot commit
-        if: github.event.schedule == '0 7 * * *' || github.event_name == 'workflow_dispatch'
+        if: env.FULL == 'true'
         run: |
           git config user.name kestrel-bot
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
