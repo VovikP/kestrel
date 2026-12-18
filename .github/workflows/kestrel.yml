@@ -32,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python kestrel.py ${{ github.event.schedule == '0 7 * * *' && '--heartbeat' || '' }}
+        run: python kestrel.py ${{ (github.event.schedule == '0 7 * * *' || github.event_name == 'workflow_dispatch') && '--heartbeat' || '' }}
 
       - name: Save state
         if: always()
