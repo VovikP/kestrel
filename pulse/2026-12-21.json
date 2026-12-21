@@ -1,0 +1,90 @@
+{
+ "date": "2026-12-21",
+ "repo": {
+  "open_issues": 457,
+  "open_prs": 545,
+  "prs_older_60d": 254,
+  "new_issues_7d": 24,
+  "closed_unmerged_7d": 22,
+  "merged_7d": 77,
+  "merged_human_7d": 48,
+  "merged_outside_7d": 32,
+  "outside_authors_7d": 21,
+  "median_merge_h_outside": 152.1,
+  "median_merge_h_maint": 1.9
+ },
+ "hot": [
+  {
+   "n": 2887,
+   "title": "Correctness/dispute layer as the missing piece downstream of settlement",
+   "comments": 293
+  },
+  {
+   "n": 2833,
+   "title": "Extension proposal: delivery-receipt attestation (proof-of-delivery for x402 responses)",
+   "comments": 195
+  },
+  {
+   "n": 4198,
+   "title": "[Feature]: Design question: caller-supplied idempotency key — closing the duplicate-payment window for identical concurr",
+   "comments": 137
+  },
+  {
+   "n": 4293,
+   "title": "HTTP resource server: a hook cannot return 409/503, so an in-flight payment can only be answered with a fresh 402",
+   "comments": 108
+  },
+  {
+   "n": 4367,
+   "title": "Buyer-side measurements from 25,011 paid x402 calls on Base mainnet, including duplicate settlement on one intent",
+   "comments": 88
+  }
+ ],
+ "releases": [],
+ "npm": {
+  "@x402/core": [
+   804610,
+   792804
+  ],
+  "@x402/evm": [
+   628012,
+   627088
+  ],
+  "@x402/fetch": [
+   240443,
+   260973
+  ],
+  "@x402/express": [
+   107610,
+   84528
+  ],
+  "@x402/hono": [
+   76034,
+   68532
+  ],
+  "@x402/next": [
+   18640,
+   22472
+  ],
+  "@x402/mcp": [
+   11749,
+   12480
+  ],
+  "@x402/axios": [
+   2723,
+   2196
+  ],
+  "x402": [
+   453031,
+   484341
+  ],
+  "x402-fetch": [
+   15963,
+   14081
+  ],
+  "x402-express": [
+   3727,
+   3213
+  ]
+ }
+}
