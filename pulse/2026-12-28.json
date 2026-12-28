@@ -1,0 +1,90 @@
+{
+ "date": "2026-12-28",
+ "repo": {
+  "open_issues": 464,
+  "open_prs": 556,
+  "prs_older_60d": 285,
+  "new_issues_7d": 22,
+  "closed_unmerged_7d": 15,
+  "merged_7d": 50,
+  "merged_human_7d": 36,
+  "merged_outside_7d": 30,
+  "outside_authors_7d": 10,
+  "median_merge_h_outside": 517.4,
+  "median_merge_h_maint": 0.6
+ },
+ "hot": [
+  {
+   "n": 2833,
+   "title": "Extension proposal: delivery-receipt attestation (proof-of-delivery for x402 responses)",
+   "comments": 246
+  },
+  {
+   "n": 4293,
+   "title": "HTTP resource server: a hook cannot return 409/503, so an in-flight payment can only be answered with a fresh 402",
+   "comments": 182
+  },
+  {
+   "n": 4774,
+   "title": "[Feature]: Optional delivery-recovery extension for paid-but-undelivered x402 fulfillment",
+   "comments": 175
+  },
+  {
+   "n": 4198,
+   "title": "[Feature]: Design question: caller-supplied idempotency key — closing the duplicate-payment window for identical concurr",
+   "comments": 159
+  },
+  {
+   "n": 1777,
+   "title": "[Extension Proposal] `agent-trust` — DID-based identity and trust scoring for x402 payments",
+   "comments": 126
+  }
+ ],
+ "releases": [],
+ "npm": {
+  "@x402/core": [
+   937597,
+   804610
+  ],
+  "@x402/evm": [
+   724531,
+   628012
+  ],
+  "@x402/fetch": [
+   267548,
+   240443
+  ],
+  "@x402/express": [
+   113257,
+   107610
+  ],
+  "@x402/hono": [
+   73059,
+   76034
+  ],
+  "@x402/next": [
+   24210,
+   18640
+  ],
+  "@x402/mcp": [
+   12902,
+   11749
+  ],
+  "@x402/axios": [
+   5042,
+   2723
+  ],
+  "x402": [
+   477027,
+   453031
+  ],
+  "x402-fetch": [
+   16516,
+   15963
+  ],
+  "x402-express": [
+   4468,
+   3727
+  ]
+ }
+}
